@@ -1,6 +1,6 @@
 const input=document.getElementById("todoInput");
 const todoList=document.getElementById("todoList");
-const button = document.getElementById("addButton")
+const button = document.getElementById("addButton");
 const data = localStorage.getItem("todos");
 let todos;
 if (data) {
@@ -8,16 +8,35 @@ if (data) {
 } else {
   todos = [];
 }
-function addTodo(text) {
-  const li=document.createElement("li");
-  li.textContent=text;
+function addTodo(todo) {
+  const li = document.createElement("li");
+  const span=document.createElement("span");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = todo.completed;
+  checkbox.addEventListener("change", function() {
+    todo.completed = checkbox.checked;
+    if (checkbox.checked){
+      span.classList.add("completed");
+    } else {
+      span.classList.remove("completed");
+    }
+    const data = JSON.stringify(todos);
+    localStorage.setItem("todos", data);
+  })
+  span.textContent=todo.text;
+  if (todo.completed){
+    span.classList.add("completed");
+  }
+  li.appendChild(checkbox);
+  li.appendChild(span)
   todoList.appendChild(li);
-  input.value="";
   const deleteButton=document.createElement("button");
   deleteButton.textContent="削除";
+  deleteButton.classList.add("deleteButton");
   li.appendChild(deleteButton);
   deleteButton.addEventListener("click",function(){
-    const index = todos.indexOf(text);
+    const index = todos.indexOf(todo);
     todos.splice(index, 1);
     const data = JSON.stringify(todos);
     localStorage.setItem("todos", data);
@@ -30,10 +49,15 @@ button.addEventListener("click",function(){
   if (text===""){
     return;
   };
-  addTodo(text);
-  todos.push(text);
+  const newTodo = {
+    text: text,
+    completed: false
+  };
+  todos.push(newTodo);
+  addTodo(newTodo);
   const data = JSON.stringify(todos);
   localStorage.setItem("todos", data);
+  input.value="";
 });
 for (const todo of todos) {
   addTodo(todo);
