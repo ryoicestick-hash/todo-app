@@ -31,6 +31,29 @@ function addTodo(todo) {
   li.appendChild(checkbox);
   li.appendChild(span)
   todoList.appendChild(li);
+
+  const editButton = document.createElement("button");
+  editButton.textContent = "編集";
+  li.appendChild(editButton);
+  let editInput;
+  editButton.addEventListener("click", function () {
+    if (editButton.textContent === "編集") {
+      editInput = document.createElement("input");
+      editInput.type = "text";editInput.value = todo.text;
+      
+      span.replaceWith(editInput);
+      editButton.textContent = "保存";
+    } else {
+      const newText = editInput.value.trim();
+      todo.text = newText;
+      const data = JSON.stringify(todos);
+      localStorage.setItem("todos", data);
+      span.textContent = todo.text;
+      editInput.replaceWith(span);
+      editButton.textContent = "編集";
+    }
+  });
+  
   const deleteButton=document.createElement("button");
   deleteButton.textContent="削除";
   deleteButton.classList.add("deleteButton");
